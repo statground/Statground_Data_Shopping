@@ -3420,6 +3420,14 @@ func RunGmarketCollection(rootCtx context.Context) {
 }
 
 func main() {
+	// Dispatch before environment, credentials, browser, provider or DB initialization.
+	if len(os.Args) > 1 && strings.HasPrefix(os.Args[1], "--shopping-") {
+		if err := shoppingOffline(os.Args[1:], os.Stdin, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "--adpick-product-search-readiness" {
 		ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
 		err := runAdpickProductSearchReadiness(ctx)

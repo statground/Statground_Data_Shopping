@@ -76,10 +76,14 @@ func adpickReplayTexts(row adpickCatalogRecord) []string {
 // Reject duplicate keys and trailing JSON rather than accepting a decoder's
 // last-value-wins interpretation of an ambiguous integrity envelope.
 func adpickReplayUniqueJSON(body []byte) bool {
+	return uniqueBoundedJSON(body, 5)
+}
+
+func uniqueBoundedJSON(body []byte, limit int) bool {
 	d := json.NewDecoder(bytes.NewReader(body))
 	var read func(int) bool
 	read = func(depth int) bool {
-		if depth > 5 {
+		if depth > limit {
 			return false
 		}
 		token, err := d.Token()
