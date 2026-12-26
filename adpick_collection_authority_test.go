@@ -117,16 +117,16 @@ func TestAdpickFreshAuthorityLeavesDatabaseReplayBranchIntact(t *testing.T) {
 	}
 }
 
-func TestAdpickCollectorWorkflowHasNoPushCollection(t *testing.T) {
+func TestAdpickCollectorWorkflowIsManualDuringPause(t *testing.T) {
 	body, err := os.ReadFile(".github/workflows/adpick-catalog.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := string(body)
-	if strings.Contains(text, "\n  push:") || strings.Contains(text, "\n  repository_dispatch:") || strings.Contains(text, "\n  workflow_run:") {
-		t.Fatal("collector has an automatic event outside its daily schedule")
+	if strings.Contains(text, "\n  schedule:") || strings.Contains(text, "\n  push:") || strings.Contains(text, "\n  repository_dispatch:") || strings.Contains(text, "\n  workflow_run:") {
+		t.Fatal("collector has an automatic trigger during the schedule pause")
 	}
-	for _, required := range []string{"cron: '25 2 * * *'", "workflow_dispatch:", "confirm_collection:", "default: false", "github.event.schedule == '25 2 * * *'", "github.event.inputs.confirm_collection == 'true'", "github.event_name == 'workflow_dispatch' && vars.ADPICK_SEARCH_QUERIES_JSON"} {
+	for _, required := range []string{"workflow_dispatch:", "confirm_collection:", "default: false", "github.event.schedule == '25 2 * * *'", "github.event.inputs.confirm_collection == 'true'", "github.event_name == 'workflow_dispatch' && vars.ADPICK_SEARCH_QUERIES_JSON"} {
 		if !strings.Contains(text, required) {
 			t.Fatalf("collector workflow lacks authorization boundary %s", required)
 		}

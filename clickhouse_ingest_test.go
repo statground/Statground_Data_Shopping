@@ -387,10 +387,18 @@ func TestShoppingWorkflowPinsBoundedPreflightRetry(t *testing.T) {
 	if len(dispatchParts) != 2 {
 		t.Fatal("workflow_dispatch inputs section is missing")
 	}
-	dispatchInputs := strings.SplitN(dispatchParts[1], "  schedule:\n", 2)[0]
+	if strings.Contains(workflow, "\n  schedule:") {
+		t.Fatal("shopping crawl has a timer during the schedule pause")
+	}
 	inputCount := 0
-	for _, line := range strings.Split(dispatchInputs, "\n") {
-		if strings.HasPrefix(line, "      ") && !strings.HasPrefix(line, "        ") && strings.HasSuffix(line, ":") {
+	for _, line := range strings.Split(dispatchParts[1], "\n") {
+		if value := strings.TrimSpace(line); value == "" || strings.HasPrefix(value, "#") {
+			continue
+		}
+		if !strings.HasPrefix(line, "      ") {
+			break
+		}
+		if !strings.HasPrefix(line, "       ") && strings.HasSuffix(line, ":") {
 			inputCount++
 		}
 	}
