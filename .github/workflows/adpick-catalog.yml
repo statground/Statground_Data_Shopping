@@ -16,8 +16,6 @@ on:
         description: Check the committed keyword pools and BIZ mall configuration without collection or replay
         type: boolean
         default: false
-  schedule:
-    - cron: '25 2 * * *'
 
 permissions:
   contents: read

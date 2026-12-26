@@ -2,10 +2,6 @@ name: Shopping Raw Outbox Recovery
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: [Shopping Crawl]
-    types: [completed]
-    branches: [main]
 
 permissions:
   contents: read
